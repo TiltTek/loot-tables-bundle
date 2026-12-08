@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d24f4bcff2cc871b2a8ff4ee3c80ce04c5a586535900e6396796fc78e757aad7 -->
+<!-- phil-dev source-sha256=da868a20d767a7240c4e1338b666a9478c52e280b60e81ba03d8941891ff752e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,36 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.3-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Modifié
+
+- `LootDraw` garde l'engagement envers la boîte dans une nouvelle colonne qui accepte `null`, `box_commitment` : la
+  migration de l'application l'ajoute, comme le décrit [l'installation](doc/fr/installation.md#passer-à-la-020-alpha).
+  Les tirages engagés avant gardent `null`, sont toujours révélés, et se vérifient par rapport à l'engagement de leur
+  germe.
+- `LootDraw::commit()` prend la boîte après le tirage en attente ; `LootDraw::boxCommitment()` et
+  `LootDraw::shownCommitment()`, la valeur à montrer à l'acheteur, sont nouvelles. `LootDraw::commitment()` reste
+  l'engagement du germe seul.
+
+### Sécurité
+
+- L'acheteur voit, avant le paiement, l'engagement envers la boîte, `PendingDraw::commitmentTo()` de
+  `tilttek/loot-tables`, au lieu de l'engagement du germe seul : il lie le germe et la boîte telle qu'elle est au
+  moment de la commande. Un tirage n'est révélé qu'à partir de cette boîte (une boîte changée entre la commande et le
+  paiement est refusée avec `LootDrawRefused`, l'unité restant à tirer), et `LootResults::verify()`, la page de
+  l'acheteur, la feuille de production et la commande qui refait un tirage comparent le `box_commitment` de la preuve
+  à celui qui a été montré. Avant, une boîte changée avant la révélation était tirée telle qu'elle était, et rien de ce
+  qu'on avait montré à l'acheteur ne le lui disait.
+- Exige `tilttek/loot-tables` 0.4, dont la preuve lie les récompenses et la version de la boîte : la preuve d'un tirage
+  garde l'empreinte de la boîte, l'engagement envers elle et ce que chaque table a donné, et un tirage ne se vérifie que
+  contre la boîte telle qu'elle a été tirée. Avant, une boîte changée après le tirage — une entrée renommée ou échangée,
+  avec les mêmes dés — se vérifiait encore sur la page de l'acheteur, sur la feuille de production et dans la commande
+  qui refait un tirage. Une preuve gardée par une version antérieure ne se vérifie plus.
+- Exige `phil/commerce-bundle` 0.5.5-alpha, dont le webhook de paiement refuse un corps annoncé trop long avant de le
+  lire, et dont les messages ne copient plus l'adresse d'un client ; les versions antérieures ne sont plus acceptées.
+
+## 0.1.3-alpha - 2026-12-01
 
 ### Sécurité
 

@@ -24,13 +24,13 @@
         "php": ">=8.5",
         "ext-sodium": "*",
         "doctrine/orm": "^3.8",
-        "phil/commerce-bundle": "^0.5.4@dev",
+        "phil/commerce-bundle": "^0.5.5@dev",
         "psr/clock": "^1.0",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/service-contracts": "^3.8",
         "symfony/workflow": "^8.2",
-        "tilttek/loot-tables": "^0.3@dev"
+        "tilttek/loot-tables": "^0.4@dev"
     },
     "require-dev": {
         "ext-zlib": "*",

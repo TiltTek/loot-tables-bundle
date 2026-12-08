@@ -6,6 +6,33 @@ All notable changes to `tilttek/loot-tables-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.2.0-alpha - 2026-12-08
+
+### Changed
+
+- `LootDraw` keeps the commitment to the box in a new nullable column, `box_commitment`: the application's migration
+  adds it, as [the installation](doc/installation.md#upgrading-to-020-alpha) describes. Draws committed before keep
+  `null`, are still revealed, and verify against the commitment of their seed.
+- `LootDraw::commit()` takes the box after the pending draw; `LootDraw::boxCommitment()` and
+  `LootDraw::shownCommitment()`, the value to show the buyer, are new. `LootDraw::commitment()` is still the commitment
+  of the seed alone.
+
+### Security
+
+- The buyer is shown, before the payment, the commitment to the box, `PendingDraw::commitmentTo()` of
+  `tilttek/loot-tables`, in place of the commitment of the seed alone: it binds the seed and the box as it stands when
+  the order is placed. A draw is revealed only from that box — a box changed between the order and the payment is
+  refused with `LootDrawRefused`, the unit left undrawn — and `LootResults::verify()`, the buyer's page, the production
+  sheet and the replay command check the proof's `box_commitment` against the one shown. Before, a box changed before
+  the reveal was drawn as it stood, and nothing the buyer had been shown told them.
+- Requires `tilttek/loot-tables` 0.4, whose proof binds the rewards and the version of the box: the proof of a draw keeps
+  the fingerprint of the box, the commitment to it and what each table gave, and a draw is verified only against the box
+  as it was drawn. Before, a box changed after the draw — an entry renamed or swapped, with the same dice — still
+  verified on the buyer's page, on the production sheet and in the command that rolls a draw again. A proof kept by an
+  earlier version no longer verifies.
+- Requires `phil/commerce-bundle` 0.5.5-alpha, whose payment webhook refuses a body declared too long before reading it,
+  and whose messages no longer copy a client address; earlier versions are no longer accepted.
+
 ## 0.1.3-alpha - 2026-12-01
 
 ### Security
