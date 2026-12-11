@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=da868a20d767a7240c4e1338b666a9478c52e280b60e81ba03d8941891ff752e -->
+<!-- phil-dev source-sha256=5024650cfe7625814ff9f1069417824c50ade350b11d4180ef6a4cf0b12c6868 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,14 @@ Tous les changements notables de `tilttek/loot-tables-bundle` sont consignés da
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.1-alpha - 2026-12-11
 
-La prochaine version est la 0.2.0-alpha.
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
+
+## 0.2.0-alpha - 2026-12-08
 
 ### Modifié
 
