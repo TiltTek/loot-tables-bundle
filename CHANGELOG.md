@@ -6,6 +6,52 @@ All notable changes to `tilttek/loot-tables-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.3.0-alpha - 2026-12-18
+
+Six columns are added to the table of the draws.
+
+### Added
+
+- `LootReengagements` (public service): the buyer's answer to a new commitment, `awaiting()`, `accept()` and
+  `refuse()`. A refusal grants, through `Refunds::grant()` of `phil/commerce-bundle`, the refund of the unit's share of
+  its line — its subtotal and its own adjustments, split between its units —, from a completed payment of the order.
+- `LootDraw::offer()`, `accept()`, `refuse()`, `isBoundTo()`, `awaitsAnswer()`, `isRefused()`, `answer()`,
+  `answeredAt()`, `offeredCommitment()`, `offeredAt()` and `firstCommitment()`; the enum `ReengagementAnswer`;
+  `LootDraw::REFUSED`, what the order line keeps of a unit refunded.
+- The component `TilttekLootTables:Odds`, for the product page: before the purchase of 1 to 100 boxes, each table of
+  the box with its source and licence, the chance of each object, and the chance that the same object comes back over
+  the boxes bought — the birthday problem —, through `BoxOdds` of `tilttek/loot-tables` 0.5.
+- `tables.*.provenance` in the configuration: the `licence`, the `source`, and the `url` and the `version` of a table,
+  checked when the container is compiled.
+- The component `TilttekLootTables:Commitments` shows the new commitment offered and asks for the buyer's answer, then
+  the first commitment beside the one accepted, or the unit refunded.
+
+### Changed
+
+- `LootDraw` keeps a new commitment in six new nullable columns, `offered_seed`, `offered_commitment`,
+  `offered_box_commitment`, `offered_at`, `answer` and `answered_at`: the application's migration adds them, as
+  [the installation](doc/installation.md#upgrading-to-030-alpha) describes.
+- Once a new commitment is accepted, `LootDraw::commitment()`, `boxCommitment()`, `shownCommitment()`, `pending()` and
+  `revealedSeed()` give those of the new seed; `firstCommitment()` keeps the one shown when the order was placed.
+- `LootOptionDrawer` takes `SecureSeeds` as its last argument, for the seeds of the new commitments.
+- Requires `tilttek/loot-tables` 0.5, for the odds and the provenance of the tables.
+- Requires `phil/money` 0.2, in which the share of a unit is counted, rather than only for development.
+- The development requirements take `phil/paged-media` 0.2, the minor version published on 2026-12-16, and no earlier
+  one.
+- The development requirements take `phil/ux-kit-bundle`, the new name of `phil/ux-kit`, which the suggestions name too.
+- Requires `phil/commerce-bundle` 0.6, the minor version released with it, and no earlier one.
+
+### Security
+
+- A box changed between the order and the payment is offered again rather than left undrawn: `LootOptionDrawer` draws a
+  new seed — never the first, which the shop knew when the box changed —, commits it to the box as it stands, shows it
+  to the buyer and refuses the draw until they answer. Accepted, the unit is drawn under the new commitment and its
+  proof verifies against it; refused, the unit is never drawn and its share is refunded. Before, the unit stayed
+  undrawn, with nothing for the buyer to do and nothing refunded.
+- Refuses `symfony/form` before 8.2.2 when installed: the package runs it when the application has it, and the security
+  releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted. The
+  advisories fixed: `symfony/form` `CVE-2026-151734` and `CVE-2026-149616`.
+
 ## 0.2.2-alpha - 2026-12-16
 
 ### Changed

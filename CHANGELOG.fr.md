@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97e5c82c8c1ea03ba064c383ed90947e3dbad80021d02a6fd535bf0ea79d26cb -->
+<!-- phil-dev source-sha256=04fd798a7e9241ed7256b5b6db54b591cbf00f83e077ca971d5c08e73bf8991f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,55 @@
 Tous les changements notables de `tilttek/loot-tables-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.0-alpha - 2026-12-18
+
+Six colonnes s'ajoutent à la table des tirages.
+
+### Ajouté
+
+- `LootReengagements` (service public) : la réponse de l'acheteur à un nouvel engagement, `awaiting()`, `accept()` et
+  `refuse()`. Un refus accorde, par `Refunds::grant()` de `phil/commerce-bundle`, le remboursement de la part de
+  l'unité dans sa ligne (son sous-total et ses propres ajustements, partagés entre ses unités), à partir d'un paiement
+  terminé de la commande.
+- `LootDraw::offer()`, `accept()`, `refuse()`, `isBoundTo()`, `awaitsAnswer()`, `isRefused()`, `answer()`,
+  `answeredAt()`, `offeredCommitment()`, `offeredAt()` et `firstCommitment()` ; l'énumération `ReengagementAnswer` ;
+  `LootDraw::REFUSED`, ce que garde la ligne de commande d'une unité remboursée.
+- Le composant `TilttekLootTables:Odds`, pour la page du produit : avant l'achat de 1 à 100 boîtes, chaque table de la
+  boîte avec sa source et sa licence, la chance de chaque objet, et la chance que le même objet revienne sur les boîtes
+  achetées (le problème des anniversaires), par `BoxOdds` de `tilttek/loot-tables` 0.5.
+- `tables.*.provenance` dans la configuration : la `licence`, la `source`, et l'`url` et la `version` d'une table,
+  vérifiées à la compilation du conteneur.
+- Le composant `TilttekLootTables:Commitments` montre le nouvel engagement offert et demande la réponse de l'acheteur,
+  puis le premier engagement à côté de celui qui a été accepté, ou l'unité remboursée.
+
+### Modifié
+
+- `LootDraw` garde un nouvel engagement dans six nouvelles colonnes qui acceptent `null`, `offered_seed`,
+  `offered_commitment`, `offered_box_commitment`, `offered_at`, `answer` et `answered_at` : la migration de
+  l'application les ajoute, comme le décrit [l'installation](doc/fr/installation.md#passer-à-la-030-alpha).
+- Une fois un nouvel engagement accepté, `LootDraw::commitment()`, `boxCommitment()`, `shownCommitment()`, `pending()`
+  et `revealedSeed()` donnent ceux du nouveau germe ; `firstCommitment()` garde celui montré au moment de la commande.
+- `LootOptionDrawer` prend `SecureSeeds` en dernier argument, pour les germes des nouveaux engagements.
+- Exige `tilttek/loot-tables` 0.5, pour les chances et la provenance des tables.
+- Exige `phil/money` 0.2, dans lequel se compte la part d'une unité, au lieu de seulement pour le développement.
+- Les dépendances de développement prennent `phil/paged-media` 0.2, la version mineure publiée le 2026-12-16, et aucune
+  plus ancienne.
+- Les dépendances de développement prennent `phil/ux-kit-bundle`, le nouveau nom de `phil/ux-kit`, que les suggestions
+  nomment aussi.
+- Exige `phil/commerce-bundle` 0.6, la version mineure qui sort avec lui, et aucune plus ancienne.
+
+### Sécurité
+
+- Une boîte changée entre la commande et le paiement est offerte de nouveau au lieu de rester à tirer :
+  `LootOptionDrawer` tire un nouveau germe (jamais le premier, que la boutique connaissait quand la boîte a changé),
+  l'engage envers la boîte telle qu'elle est, le montre à l'acheteur et refuse le tirage jusqu'à sa réponse. Accepté,
+  l'unité est tirée sous le nouvel engagement et sa preuve se vérifie par rapport à lui ; refusé, l'unité n'est jamais
+  tirée et sa part est remboursée. Avant, l'unité restait à tirer, sans rien à faire pour l'acheteur ni rien de
+  remboursé.
+- Refuse `symfony/form` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand l'application
+  l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions antérieures, qui ne sont
+  plus acceptées. Les avis corrigés : `symfony/form` `CVE-2026-151734` et `CVE-2026-149616`.
 
 ## 0.2.2-alpha - 2026-12-16
 

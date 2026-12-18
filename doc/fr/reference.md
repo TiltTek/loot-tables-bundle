@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=52bc9610fe89ae3ee912ce20c48ecfcaa99f4759ed42084cfe5bff9b4edd5ba4 -->
+<!-- phil-dev source-sha256=4e3c15f25a126add5ddcac578a7b412b29d5b42448de671034c3c3eab740f05e -->
 # Référence
 
 | Type | Genre | Rôle |
@@ -8,12 +8,14 @@
 | `Application\SecureSeeds` | `final readonly class` | Les germes, du générateur cryptographique |
 | `Application\LootCommitments` | `final readonly class` | Engage les tirages d'une commande au moment où elle est passée |
 | `Application\LootOptionDrawer` | `final readonly class`, `OptionDrawer` du commerce | Révèle les tirages une fois la commande payée |
+| `Application\LootReengagements` | `final readonly class` | La réponse de l'acheteur à un nouvel engagement : tiré, ou remboursé |
 | `Application\PhysicalDice` | `final readonly class` | Saisit des dés physiques à une caisse |
 | `Application\LootResults` | `final readonly class` | Résultats, codes de boutique, vérification et relance |
 | `Application\LootPrint` | `final readonly class` | Ce qui s'imprime des tirages d'une commande |
 | `Application\PrintedDraw` | `final readonly class` | Ce qui va sur une unité |
 | `Application\PrintState` | énumération | Où en est un tirage imprimé |
 | `Domain\Model\LootDraw` | entité | Le tirage d'une unité |
+| `Domain\ReengagementAnswer` | énumération | La réponse de l'acheteur à un nouvel engagement |
 | `Domain\Repository\LootDrawRepository` | interface | Le stockage des tirages |
 | `Domain\Exception\LootDrawRefused` | `final class` | Un tirage refusé |
 | `Infrastructure\Doctrine\DoctrineLootDrawRepository` | `final readonly class` | Les tirages dans Doctrine |
@@ -26,4 +28,5 @@
 | `Infrastructure\Form\PhysicalDiceType` | type de formulaire | Le formulaire des dés physiques, un champ par unité |
 | `Infrastructure\Twig\Components\PhysicalDiceComponent` | composant Twig | `TilttekLootTables:PhysicalDice`, le formulaire sur la page de la caisse |
 | `Infrastructure\Twig\Components\CommitmentsComponent` | composant Twig | `TilttekLootTables:Commitments`, les tirages de l'acheteur |
+| `Infrastructure\Twig\Components\OddsComponent` | composant Twig | `TilttekLootTables:Odds`, les chances d'une boîte avant un achat |
 | `Infrastructure\Pdf\LootSheetPdf` | `final readonly class` | La fiche de production des tirages d'une commande |

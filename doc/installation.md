@@ -2,7 +2,7 @@
 
 ## Requirements
 
-PHP 8.5 or later with the sodium extension, Symfony 8.2 with its Workflow component, Doctrine ORM 3.8 and
+PHP 8.5 or later with the sodium extension, Symfony 8.2.2 with its Workflow component, Doctrine ORM 3.8 and
 DoctrineBundle, `phil/commerce-bundle`, whose order workflow and option drawers the bundle plugs into, and
 `tilttek/loot-tables`. The screens and the production sheet are optional: the bundle registers
 each when its packages are installed.
@@ -11,7 +11,7 @@ each when its packages are installed.
 |---|---|
 | `symfony/form`, `symfony/options-resolver` | `PhysicalDiceType`, the form of the physical dice |
 | `symfony/ux-twig-component`, `symfony/twig-bundle` | `TilttekLootTables:Commitments`, the buyer's draws, and `TilttekLootTables:PhysicalDice`, the form on the register's page |
-| `phil/ux-kit` | The recipes `Card` and `Badge` the buyer's draws are drawn with, through the Symfony UX Toolkit |
+| `phil/ux-kit-bundle` | The recipes `Card` and `Badge` the buyer's draws are drawn with, through the Symfony UX Toolkit |
 | `symfony/console` | `tilttek:loot-tables:replay`, the command that rolls a draw again |
 | `symfony/translation` | The words of the form and the components, in English and French |
 | `phil/paged-media` | `LootSheetPdf`, the production sheet |
@@ -62,6 +62,8 @@ php bin/console doctrine:migrations:migrate
 | `seed`, `commitment` | the secret seed, published in the proof once revealed, and its SHA-256; `null` for physical dice |
 | `texts` | the entries a text is drawn from, as they were when committed |
 | `box_commitment` | the commitment to the seed and to the box as it stood when the order was placed, `PendingDraw::commitmentTo()`, shown before the payment; `null` for physical dice and for the draws committed before 0.2.0-alpha |
+| `offered_seed`, `offered_commitment`, `offered_box_commitment`, `offered_at` | the new seed, kept secret as the first, its commitment and its commitment to the box as it stands, offered when the box changed before the draw |
+| `answer`, `answered_at` | the buyer's answer to the new commitment, `accepted` or `refused`, and when |
 | `result` | the source and the faces, once revealed or entered |
 | `proof` | the published proof of a verifiable draw |
 | `drawn` | what the order line keeps |
@@ -69,6 +71,19 @@ php bin/console doctrine:migrations:migrate
 
 The seed of a draw not yet revealed is a secret: whoever reads it knows the draw before the payment. Keep the table
 out of reach of what the buyers see, as any table of the store.
+
+## Upgrading to 0.3.0-alpha
+
+Six columns are new, all nullable. `doctrine:migrations:diff` writes their migration; on PostgreSQL it is:
+
+```sql
+ALTER TABLE tilttek_loot_draw ADD offered_seed VARCHAR(64) DEFAULT NULL, ADD offered_commitment VARCHAR(64) DEFAULT NULL,
+    ADD offered_box_commitment VARCHAR(64) DEFAULT NULL, ADD offered_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL,
+    ADD answer VARCHAR(16) DEFAULT NULL, ADD answered_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL;
+```
+
+On MySQL, `DATETIME` takes the place of `TIMESTAMP(0) WITHOUT TIME ZONE`. The draws already in the table keep `null`:
+none was offered a new commitment.
 
 ## Upgrading to 0.2.0-alpha
 

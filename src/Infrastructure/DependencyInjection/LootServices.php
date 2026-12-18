@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tilttek\LootTablesBundle\Infrastructure\DependencyInjection;
 
 use Phil\CommerceBundle\Application\LineOptions;
+use Phil\CommerceBundle\Application\Refunds;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
+use Phil\CommerceBundle\Domain\Repository\PaymentRepository;
 use Phil\CommerceBundle\PhilCommerceBundle;
 use Phil\PagedMedia\Pdf\Document;
 use Symfony\Component\Console\Command\Command;
@@ -21,6 +23,7 @@ use Tilttek\LootTablesBundle\Application\Drawers;
 use Tilttek\LootTablesBundle\Application\LootCommitments;
 use Tilttek\LootTablesBundle\Application\LootOptionDrawer;
 use Tilttek\LootTablesBundle\Application\LootPrint;
+use Tilttek\LootTablesBundle\Application\LootReengagements;
 use Tilttek\LootTablesBundle\Application\LootResults;
 use Tilttek\LootTablesBundle\Application\PhysicalDice;
 use Tilttek\LootTablesBundle\Application\SecureSeeds;
@@ -31,6 +34,7 @@ use Tilttek\LootTablesBundle\Infrastructure\Form\PhysicalDiceType;
 use Tilttek\LootTablesBundle\Infrastructure\Memory\InMemoryLootDrawRepository;
 use Tilttek\LootTablesBundle\Infrastructure\Pdf\LootSheetPdf;
 use Tilttek\LootTablesBundle\Infrastructure\Twig\Components\CommitmentsComponent;
+use Tilttek\LootTablesBundle\Infrastructure\Twig\Components\OddsComponent;
 use Tilttek\LootTablesBundle\Infrastructure\Twig\Components\PhysicalDiceComponent;
 use Tilttek\LootTablesBundle\Infrastructure\Twig\KitComponents;
 use Tilttek\LootTablesBundle\Infrastructure\Workflow\CommitOnPlace;
@@ -39,8 +43,8 @@ use Tilttek\LootTablesBundle\Infrastructure\Workflow\CommitOnPlace;
  * The bundle's services: the catalogue of the configuration, read once here so that a wrong table or box fails when
  * the container is compiled; the drawer of the library; the cryptographic source of the seeds; the store of the draws;
  * the commitments and the listener that makes them when an order is placed, the option drawer the commerce core calls
- * once an order is paid, the entry of physical dice, the results and what is printed of them; and, when their packages
- * are installed, the form of the physical dice, the components of the register and of the buyer's page, the command
+ * once an order is paid, the buyer's answer to a new commitment offered when a box changed, the entry of physical dice, the results and what is printed of them; and, when their packages
+ * are installed, the form of the physical dice, the components of the register, of the buyer's page and of the odds before a purchase, the command
  * that rolls a draw again, and the production sheet.
  */
 final class LootServices
@@ -75,8 +79,18 @@ final class LootServices
             ->setArguments([new Reference(Drawers::class), new Reference(LineOptions::class), new Reference(LootDrawRepository::class), new Reference(SecureSeeds::class), new Reference('clock')])
             ->setPublic(true);
         $container->register(LootOptionDrawer::class, LootOptionDrawer::class)
-            ->setArguments([new Reference(Drawers::class), new Reference(LootCommitments::class), new Reference(LootDrawRepository::class), new Reference(LootDrawer::class), new Reference('clock'), $config['require_commitment']])
+            ->setArguments([new Reference(Drawers::class), new Reference(LootCommitments::class), new Reference(LootDrawRepository::class), new Reference(LootDrawer::class), new Reference('clock'), $config['require_commitment'], new Reference(SecureSeeds::class)])
             ->addTag(PhilCommerceBundle::OPTION_DRAWER_TAG);
+        // The commerce core registers its refunds and payments with DoctrineBundle only: without them, a refusal throws.
+        $container->register(LootReengagements::class, LootReengagements::class)
+            ->setArguments([
+                new Reference(LootDrawRepository::class),
+                new Reference(OrderRepository::class),
+                new Reference('clock'),
+                new Reference(Refunds::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                new Reference(PaymentRepository::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            ])
+            ->setPublic(true);
         $container->register(PhysicalDice::class, PhysicalDice::class)
             ->setArguments([new Reference(Drawers::class), new Reference(LootDrawRepository::class), new Reference('clock')])
             ->setPublic(true);
@@ -104,6 +118,9 @@ final class LootServices
             $container->register(KitComponents::class, KitComponents::class)->setArguments([$config['kit_subdirectory']]);
             $container->register(CommitmentsComponent::class, CommitmentsComponent::class)
                 ->setArguments([new Reference(OrderRepository::class), new Reference(LootResults::class), new Reference(KitComponents::class)])
+                ->setAutoconfigured(true);
+            $container->register(OddsComponent::class, OddsComponent::class)
+                ->setArguments([new Reference(LootCatalog::class), new Reference(KitComponents::class)])
                 ->setAutoconfigured(true);
         }
 
