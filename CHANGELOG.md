@@ -6,6 +6,25 @@ All notable changes to `tilttek/loot-tables-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.3.2-alpha - 2026-12-26
+
+### Changed
+
+- The development requirements take `phil/ux-kit-bundle` 0.11, the minor version released with it, and no earlier one.
+- Accepts `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
+
+### Security
+
+- Requires `tilttek/loot-tables` 0.5.1-alpha, its latest security release; earlier versions are no longer accepted.
+- The development requirements take `tilttek/dice` 0.4.0-alpha, its latest security release, and no earlier one.
+
+### Fixed
+
+- `LootDraw` keeps `createdAt()`, `revealedAt()`, `offeredAt()` and `answeredAt()` in UTC and gives them in UTC: under a
+  PHP time zone other than UTC, they came back shifted, or an hour off the night the clocks go back. The columns do not
+  change; an application whose clock does not give UTC converts the draws already kept once, as
+  [the installation](doc/installation.md#upgrading-from-031-alpha) describes.
+
 ## 0.3.1-alpha - 2026-12-22
 
 ### Changed

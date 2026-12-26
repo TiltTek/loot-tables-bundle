@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1876428299ee2e0a187fa176fd689b8951fec72f59bc251ca9bb68769101f2c5 -->
+<!-- phil-dev source-sha256=0d2ee954e4c54ce7d85e0fa94d3d067611d747fa73f09d47e863141e1eef033e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,28 @@
 Tous les changements notables de `tilttek/loot-tables-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.2-alpha - 2026-12-26
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/ux-kit-bundle` 0.11, la version mineure qui sort avec lui, et aucune
+  plus ancienne.
+- Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
+
+### Sécurité
+
+- Exige `tilttek/loot-tables` 0.5.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Les dépendances de développement prennent `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité, et aucune plus
+  ancienne.
+
+### Corrigé
+
+- `LootDraw` garde `createdAt()`, `revealedAt()`, `offeredAt()` et `answeredAt()` en UTC et les donne en UTC : avec un
+  fuseau de PHP autre que l'UTC, ces dates revenaient décalées, ou fausses d'une heure la nuit où l'on recule l'heure.
+  Les colonnes ne changent pas ; une application dont l'horloge ne donne pas l'UTC convertit une fois les tirages déjà
+  gardés, comme le décrit [l'installation](doc/fr/installation.md#mettre-à-jour-depuis-la-031-alpha).
 
 ## 0.3.1-alpha - 2026-12-22
 
