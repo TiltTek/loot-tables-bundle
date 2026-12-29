@@ -6,6 +6,31 @@ All notable changes to `tilttek/loot-tables-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.4.0-alpha - 2026-12-29
+
+**When upgrading**: on MySQL and MariaDB, list the rows the old collation had confused, then run the migration that
+the next `doctrine:migrations:diff` writes; every row is kept. On every platform, that migration adds a column, which
+the new code reads. See [Upgrading to
+0.4.0-alpha](doc/installation.md#upgrading-to-040-alpha).
+
+### Changed
+
+- **Breaking with `phil_commerce.refunds.single_step`**: the refund that `LootReengagements::refuse()` grants no longer
+  leaves by itself, as `phil/commerce-bundle` 0.8 only grants. Call `SingleStepRefunds::finish()` once the refusal is
+  committed.
+
+### Security
+
+- **Migration.** Two refusals of the same new commitment sent at once no longer grant two refunds, nor does a unit
+  accepted and refused at once get drawn and refunded: `tilttek_loot_draw` takes a `version` column, and the answer
+  saved second throws `LootDrawRefused::changedMeanwhile()`, which rolls its refund back.
+- **Migration.** On MySQL and MariaDB, the draws of the order `A-1` are no longer listed for `a-1`, on the buyer's page,
+  in the results and on the production sheet: `BinaryKeysListener` gives `order_number`, `line`, `option_code` and
+  `drawer` the `utf8mb4_bin` collation. The units of two lines whose keys differ by case are no longer mixed, and the
+  repository tells apart two numbers that differ by a trailing space.
+- Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
+  orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
+
 ## 0.3.2-alpha - 2026-12-26
 
 ### Changed

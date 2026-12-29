@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d2ee954e4c54ce7d85e0fa94d3d067611d747fa73f09d47e863141e1eef033e -->
+<!-- phil-dev source-sha256=b62bd77c2b89c149c273ab97198871edc30c9f2212dce7d58dbe55b62d93f7bf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,32 @@
 Tous les changements notables de `tilttek/loot-tables-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.4.0-alpha - 2026-12-29
+
+**À la mise à niveau** : sur MySQL et MariaDB, listez les lignes que l'ancienne collation avait confondues, puis
+exécutez la migration qu'écrit le prochain `doctrine:migrations:diff` ; chaque ligne est gardée. Sur
+toutes les plateformes, cette migration ajoute une colonne, que le nouveau code lit. Voir [Passer à la
+0.4.0-alpha](doc/fr/installation.md#passer-à-la-040-alpha).
+
+### Modifié
+
+- **Rupture avec `phil_commerce.refunds.single_step`** : le remboursement qu'accorde `LootReengagements::refuse()` ne
+  part plus seul, car `phil/commerce-bundle` 0.8 accorde seulement. Appelez `SingleStepRefunds::finish()` une fois le
+  refus validé.
+
+### Sécurité
+
+- **Migration.** Deux refus du même nouvel engagement envoyés en même temps n'accordent plus deux remboursements, et une
+  unité acceptée et refusée en même temps n'est plus à la fois tirée et remboursée : `tilttek_loot_draw` prend une
+  colonne `version`, et la réponse enregistrée en second lance `LootDrawRefused::changedMeanwhile()`, qui annule son
+  remboursement.
+- **Migration.** Sur MySQL et MariaDB, les tirages de la commande `A-1` ne sont plus donnés pour `a-1`, sur la page de
+  l'acheteur, dans les résultats et sur la fiche de production : `BinaryKeysListener` donne à `order_number`, `line`,
+  `option_code` et `drawer` la collation `utf8mb4_bin`. Les unités de deux lignes dont les clés diffèrent par la casse
+  ne se mêlent plus, et le dépôt distingue deux numéros qui diffèrent par une espace finale.
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une
+  pour l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.3.2-alpha - 2026-12-26
 
