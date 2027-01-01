@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b62bd77c2b89c149c273ab97198871edc30c9f2212dce7d58dbe55b62d93f7bf -->
+<!-- phil-dev source-sha256=62b06afd4a434b9a0d6e57194a9897bfca653d0032fbd90659ed6e61b4e344ce -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/loot-tables-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.4.1-alpha - 2027-01-01
+
+### Modifié
+
+- Accepte `phil/commerce-bundle` 0.9, la version mineure qu'ouvre sa branche principale, ainsi que 0.8.
+
+### Corrigé
+
+- La documentation installe les recettes du kit une à la fois, depuis l'adresse du kit PHIL UX, et dit que
+  `symfony/http-client` est nécessaire : sa commande en nommait plusieurs, ce que `ux:install` refuse, et aucun kit.
 
 ## 0.4.0-alpha - 2026-12-29
 

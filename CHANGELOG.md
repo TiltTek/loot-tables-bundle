@@ -6,6 +6,17 @@ All notable changes to `tilttek/loot-tables-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.4.1-alpha - 2027-01-01
+
+### Changed
+
+- Accepts `phil/commerce-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
+
+### Fixed
+
+- The documentation installs the recipes of the kit one at a time, from the address of the PHIL UX kit, and says that
+  `symfony/http-client` is needed: its command named several at once, which `ux:install` refuses, and no kit.
+
 ## 0.4.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, list the rows the old collation had confused, then run the migration that
